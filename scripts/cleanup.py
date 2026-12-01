@@ -1,7 +1,7 @@
 """Clean up LangSmith resources after the Chat LangChain Lite demo.
 
 Resets the demo to a clean state so it can be run again without re-running setup:
-  1. Resets dataset to the original 3 examples (deletes Engine-added examples)
+  1. Resets dataset to the original 4 examples (deletes Engine-added examples)
   2. Deletes CI/Engine experiments (keeps the baseline-* seeds from setup.py)
   3. Removes Engine-added online evaluators (keeps the 5 registered by setup.py)
   4. Re-seeds Context Hub (AGENTS.md + demo skills) to the buggy baseline,

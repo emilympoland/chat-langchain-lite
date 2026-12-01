@@ -103,6 +103,42 @@ Platform features:
 For self-hosting, the same image can be run via docker compose — see the
 self-hosted LangSmith docs for a worked example.""",
 
+    "persistence": """LangGraph checkpoints save state per thread for resuming runs. Backends
+include InMemorySaver (development), SQLite (local), and Postgres (production).
+Install `langgraph-checkpoint-postgres` and `psycopg[binary,pool]`.
+
+With an existing StateGraph `builder` and your Postgres `DB_URI`:
+```python
+from langgraph.checkpoint.postgres import PostgresSaver
+
+with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
+    checkpointer.setup()
+    graph = builder.compile(checkpointer=checkpointer)
+    config = {"configurable": {"thread_id": "user-1"}}
+    graph.invoke({"messages": [("user", "Hello")]}, config=config)
+```
+Keep graph use inside the connection lifetime. Run setup once initially or
+during deployment to create/migrate tables, rather than on every request.
+
+Manual connection alternative (use the same setup/compile/invoke steps):
+```python
+import psycopg
+from psycopg.rows import dict_row
+from langgraph.checkpoint.postgres import PostgresSaver
+
+with psycopg.connect(DB_URI, autocommit=True, row_factory=dict_row) as conn:
+    checkpointer = PostgresSaver(conn)
+    checkpointer.setup()
+```
+`autocommit=True` persists setup DDL and supports migrations that cannot run
+inside a transaction; `dict_row` allows checkpoints to be read by column name.
+For concurrent production requests, use a psycopg ConnectionPool with these
+same connection settings and pass the pool to PostgresSaver. Keep each
+conversation's thread_id stable and use distinct IDs for separate threads.
+For async apps use `langgraph.checkpoint.postgres.aio.AsyncPostgresSaver`,
+`async with AsyncPostgresSaver.from_conn_string(DB_URI) as checkpointer`,
+`await checkpointer.setup()`, and `await graph.ainvoke(..., config=config)`.""",
+
     "evaluation": """Build an offline evaluation in three steps:
 
 1. Create a dataset in LangSmith (UI or `client.create_dataset`).
@@ -157,7 +193,7 @@ def lookup_concept(concept_name: str) -> str:
 
 @tool
 def get_setup_guide(topic: str) -> str:
-    """Get a setup or how-to guide for a LangChain ecosystem topic. Topics: installation, environment, deployment, evaluation."""
+    """Get a setup or how-to guide for a LangChain ecosystem topic. Topics: installation, environment, deployment, evaluation, persistence."""
     key = topic.lower().strip()
     for db_key, content in SETUP_GUIDES_DB.items():
         if key in db_key or db_key in key:

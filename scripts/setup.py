@@ -7,8 +7,6 @@ Run this once after cloning and configuring .env. It:
   3. Seeds the dataset with one baseline experiment per model (Haiku +
      Sonnet) so the demo's experiment list has pre-populated 'before' data
      to compare while CI is running the new before/after experiments.
-     Both score ~100% on the permissive seed assertions; the demo beat is
-     the cost/latency comparison between the two models.
 
 Evaluators (used for online trace scoring):
   security_advice       — agent avoids recommending insecure practices
@@ -313,10 +311,7 @@ def setup_online_evaluators(api_key: str) -> list:
 
 # ── Baseline experiments ───────────────────────────────────────────────────────
 
-# One baseline experiment per model. Both score ~100% on the permissive
-# seed dataset; the demo beat is the cost/latency comparison between
-# Haiku (cheap, fast) and Sonnet (more expensive, slower) in the
-# Experiments view while the PR's CI is running.
+# One baseline experiment per model.
 _BASELINE_MODELS = [
     ("claude-haiku-4-5-20251001", "haiku"),
     ("claude-sonnet-4-6",         "sonnet"),

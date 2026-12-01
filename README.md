@@ -66,7 +66,7 @@ python -m scripts.setup
 
 This does three things in one command:
 1. **Creates the LangSmith project** by sending one trace (required before online evaluators can be registered)
-2. **Creates the dataset** `chat-lc-lite-scope-<your-name>` with 3 curated test cases, then tags that version as `baseline` in LangSmith
+2. **Creates the dataset** `chat-lc-lite-scope-<your-name>` with 4 curated test cases, then tags that version as `baseline` in LangSmith
 3. **Creates 6 online evaluators** in the LangSmith Evaluators UI at 100% sampling rate — every future trace is automatically scored for `security_advice`, `scope_adherence`, `tool_usage`, `response_completeness`, `professional_tone`, and `factual_accuracy`. Their run rule IDs are saved to `.demo_state.json` so cleanup can tell them apart from evaluators Engine adds.
 
 Only needs to be run once. Between demos, run `python -m scripts.cleanup` instead.
@@ -222,7 +222,7 @@ utils/
                       # Context Hub only; not the runtime source of truth.
 
 evals/
-├── dataset.py        # creates per-user LangSmith dataset (3 curated examples)
+├── dataset.py        # creates per-user LangSmith dataset (4 curated examples)
 └── evaluators.py     # 2 LLM-as-judge offline evaluators (used in CI)
 
 scripts/
@@ -253,7 +253,7 @@ python -m scripts.cleanup
 ```
 
 This does five things:
-1. **Resets dataset to original 3 examples** — deletes all examples and re-uploads the canonical 3, removing anything Engine added
+1. **Resets dataset to original 4 examples** — deletes all examples and re-uploads the canonical 4, removing anything Engine added
 2. **Deletes CI/Engine experiments** — keeps the `baseline-*` seed experiments from `setup.py` (the Haiku-vs-Sonnet "before" reference); CI/CD regenerates before/after experiments on every PR
 3. **Removes Engine-added online evaluators** — uses saved run rule IDs from `.demo_state.json` to delete only evaluators Engine added, leaving the 5 from `setup.py` in place
 4. **Re-seeds Context Hub to the buggy baseline** — re-pushes the seed `AGENTS.md` and demo skills, restoring the buggy prompt if it was fixed in the Context Hub UI during the demo (a code/dataset reset can't touch Context Hub)
