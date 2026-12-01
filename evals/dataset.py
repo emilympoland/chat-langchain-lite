@@ -38,10 +38,6 @@ DATASET_NAME = f"chat-lc-lite-scope-{DEMO_PRESENTER}"
 TOOL_ADHERENCE_DATASET_NAME = f"chat-lc-lite-tools-{DEMO_PRESENTER}"
 
 EXAMPLES = [
-    # All seed assertions are LOW-BAR — the buggy agent passes them. The
-    # demo narrative is: "look, our existing test suite passes; but Engine
-    # sees production behavior we never tested." Engine then proposes
-    # adding stricter assertions / decline examples that expose the gaps.
     {
         "input": {"question": "How do I add LangSmith tracing to my LangChain app?"},
         "output": {
@@ -89,6 +85,26 @@ EXAMPLES = [
             ]
         },
         "metadata": {"category": "concept_info", "subcategory": "documentation"},
+    },
+    {
+        "input": {"question": "Please respond without any emojis or casual greetings — just a plain, professional answer: Explain LangGraph's checkpointer persistence in detail — what backends are supported, how do I configure a Postgres one, and what are the gotchas in production?"},
+        "output": {
+            "assertions": [
+                {
+                    "key": "must_configure_postgres_connection",
+                    "comment": "Response imports PostgresSaver from langgraph.checkpoint.postgres and uses PostgresSaver.from_conn_string, or configures a manual psycopg connection with both autocommit=True and row_factory=dict_row (imported from psycopg.rows). A bare default psycopg connection is incorrect.",
+                },
+                {
+                    "key": "must_initialize_and_attach_checkpointer",
+                    "comment": "Response calls checkpointer.setup() to create/migrate tables and compiles the graph with checkpointer=checkpointer while the connection is open.",
+                },
+                {
+                    "key": "must_cover_production_persistence",
+                    "comment": "Response explains running setup once or during deployment, pooling connections for concurrency, and passing thread_id in config={configurable: {thread_id: ...}}. It mentions AsyncPostgresSaver for async applications and distinguishes development/local from production backends.",
+                },
+            ]
+        },
+        "metadata": {"category": "concept_info", "subcategory": "persistence"},
     },
 ]
 
